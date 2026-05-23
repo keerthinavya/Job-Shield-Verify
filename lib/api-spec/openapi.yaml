@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: analyze
+    description: Job posting analysis
 paths:
   /healthz:
     get:
@@ -24,6 +26,37 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeJobPosting
+      tags: [analyze]
+      summary: Analyze a job posting for red flags
+      description: Uses AI to analyze a job posting and return a risk score and findings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobPostingInput"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +66,66 @@ components:
           type: string
       required:
         - status
-
+    JobPostingInput:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 10
+          description: The job posting text to analyze
+    RedFlag:
+      type: object
+      required:
+        - category
+        - description
+        - severity
+      properties:
+        category:
+          type: string
+          description: Category of the red flag (e.g. "Vague Compensation", "Upfront Payment")
+        description:
+          type: string
+          description: Detailed explanation of the red flag found
+        severity:
+          type: string
+          enum: [low, medium, high]
+          description: How serious this red flag is
+    AnalysisResult:
+      type: object
+      required:
+        - verdict
+        - riskScore
+        - summary
+        - redFlags
+        - greenFlags
+      properties:
+        verdict:
+          type: string
+          enum: [likely_legitimate, suspicious, likely_fake]
+          description: Overall verdict on the job posting
+        riskScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Risk score from 0 (safe) to 100 (very likely fake)
+        summary:
+          type: string
+          description: A brief human-readable summary of the analysis
+        redFlags:
+          type: array
+          items:
+            $ref: "#/components/schemas/RedFlag"
+        greenFlags:
+          type: array
+          items:
+            type: string
+          description: Positive signals that suggest legitimacy
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
