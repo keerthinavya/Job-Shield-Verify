@@ -1,0 +1,27 @@
+kind = "api"
+previewPath = "/ml-api"
+title = "ML Analysis Server"
+version = "1.0.0"
+id = "ml-server"
+
+[[services]]
+localPort = 8082
+name = "ML Server"
+paths = ["/ml-api"]
+
+[services.development]
+run = "python artifacts/ml-server/main.py"
+
+[services.production]
+
+[services.production.build]
+args = ["echo", "no-build"]
+
+[services.production.run]
+args = ["python", "artifacts/ml-server/main.py"]
+
+[services.production.run.env]
+PORT = "8082"
+
+[services.production.health.startup]
+path = "/ml-api/healthz"
