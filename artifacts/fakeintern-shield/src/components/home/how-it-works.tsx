@@ -27,8 +27,8 @@ export function HowItWorks() {
           <p className="mt-4 text-lg text-muted-foreground">Three simple steps to protect yourself from employment scams.</p>
         </div>
         
-        <div className="grid md:grid-cols-3 gap-8 relative">
-          <div className="hidden md:block absolute top-1/2 left-0 right-0 h-0.5 bg-border -translate-y-1/2 z-0" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 relative">
+          <div className="hidden sm:block absolute top-1/2 left-0 right-0 h-px bg-border -translate-y-1/2 z-0" />
           
           {steps.map((step, idx) => {
             const Icon = step.icon;
