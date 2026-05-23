@@ -89,6 +89,9 @@ Common green flags:
       return;
     }
 
+    if (!parsed_result.cooccurrenceWarnings) {
+      parsed_result.cooccurrenceWarnings = [];
+    }
     const validated = AnalyzeJobPostingResponse.safeParse(parsed_result);
     if (!validated.success) {
       req.log.error({ errors: validated.error.message, raw: parsed_result }, "AI response failed schema validation");

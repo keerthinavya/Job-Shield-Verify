@@ -64,6 +64,8 @@ export interface AnalysisResult {
   redFlags: RedFlag[];
   /** Positive signals that suggest legitimacy */
   greenFlags: string[];
+  /** Dangerous keyword combination warnings that amplify the risk score */
+  cooccurrenceWarnings: string[];
 }
 
 export interface ErrorResponse {

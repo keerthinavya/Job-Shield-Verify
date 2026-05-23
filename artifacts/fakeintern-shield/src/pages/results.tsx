@@ -6,7 +6,7 @@ import { AnalysisResult } from "@workspace/api-client-react/src/generated/api.sc
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { ArrowLeft, AlertTriangle, CheckCircle2, ShieldAlert, Info } from "lucide-react";
+import { ArrowLeft, AlertTriangle, CheckCircle2, ShieldAlert, Info, Zap } from "lucide-react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 
@@ -184,6 +184,54 @@ export default function Results() {
               </CardContent>
             </Card>
           </motion.div>
+
+          {/* Co-occurrence Warnings */}
+          {result.cooccurrenceWarnings && result.cooccurrenceWarnings.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.18 }}
+            >
+              <Card className="shadow-sm mb-6 border-orange-200 bg-orange-50/60">
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-orange-700 text-base">
+                    <Zap className="h-4 w-4 fill-orange-400 text-orange-500" />
+                    Dangerous Keyword Combinations Detected
+                  </CardTitle>
+                  <CardDescription className="text-orange-700/70">
+                    These flag combinations are statistically more predictive of fraud than any single keyword alone. Each amplified the risk score.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2" data-testid="list-cooccurrence-warnings">
+                    {result.cooccurrenceWarnings.map((warning, idx) => {
+                      const colonIdx = warning.indexOf(":");
+                      const label = colonIdx > -1 ? warning.slice(0, colonIdx).trim() : warning;
+                      const explanation = colonIdx > -1 ? warning.slice(colonIdx + 1).trim() : "";
+                      return (
+                        <motion.li
+                          key={idx}
+                          initial={{ opacity: 0, x: -6 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ duration: 0.3, delay: 0.2 + idx * 0.06 }}
+                          className="flex items-start gap-3 p-3 rounded-lg bg-orange-100/80 border border-orange-200"
+                          data-testid={`item-cooccurrence-${idx}`}
+                        >
+                          <Zap className="h-4 w-4 text-orange-500 mt-0.5 shrink-0" />
+                          <div>
+                            <span className="font-semibold text-sm text-orange-800">{label}</span>
+                            {explanation && (
+                              <p className="text-xs text-orange-700/80 mt-0.5">{explanation}</p>
+                            )}
+                          </div>
+                        </motion.li>
+                      );
+                    })}
+                  </ul>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
 
           {/* Red Flags */}
           <motion.div

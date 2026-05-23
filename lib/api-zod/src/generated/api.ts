@@ -43,7 +43,8 @@ export const AnalyzeJobPostingResponse = zod.object({
   "description": zod.string().describe('Detailed explanation of the red flag found'),
   "severity": zod.enum(['low', 'medium', 'high']).describe('How serious this red flag is')
 })),
-  "greenFlags": zod.array(zod.string()).describe('Positive signals that suggest legitimacy')
+  "greenFlags": zod.array(zod.string()).describe('Positive signals that suggest legitimacy'),
+  "cooccurrenceWarnings": zod.array(zod.string()).describe('Dangerous keyword combination warnings that amplify the risk score')
 })
 
 
